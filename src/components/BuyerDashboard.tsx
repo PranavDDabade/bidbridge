@@ -5,9 +5,11 @@ import { collection, onSnapshot, query, where } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState, ItemChips, PageHeader, StatusBadge, rfqTitle } from "@/components/rfq-ui";
+import { cn } from "cn";
+import { CalendarDays, ChevronRight, ClipboardList, MapPin, Plus } from "lucide-react";
 
 type Rfq = {
   id: string;
@@ -18,9 +20,14 @@ type Rfq = {
   createdAtMs: number;
 };
 
+type Filter = "all" | "open" | "closed";
+
+const COLS = "md:grid-cols-[minmax(0,1fr)_9rem_8rem_9rem]";
+
 export default function BuyerDashboard() {
   const { user } = useAuth();
   const [rfqs, setRfqs] = useState<Rfq[] | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -53,23 +60,28 @@ export default function BuyerDashboard() {
     );
   }, [user]);
 
+  const openCount = rfqs?.filter((r) => r.status === "open").length ?? 0;
+  const total = rfqs?.length ?? 0;
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: total },
+    { key: "open", label: "Open", count: openCount },
+    { key: "closed", label: "Awarded", count: total - openCount },
+  ];
+  const visible = rfqs?.filter((r) => filter === "all" || r.status === filter) ?? [];
+
   return (
     <div className="fade-in space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">My requests</h1>
-          <p className="text-sm text-muted-foreground">
-            Requests you&apos;ve posted, newest first.
-          </p>
-        </div>
+      <PageHeader title="My requests" description="Requests you've posted, newest first.">
         <Button asChild>
-          <Link href="/buyer/rfq/new">New request</Link>
+          <Link href="/buyer/rfq/new">
+            <Plus /> New request
+          </Link>
         </Button>
-      </div>
+      </PageHeader>
 
       {error && (
         <Card className="border-red-200 bg-red-50">
-          <CardContent className="py-4 text-sm text-red-700">
+          <CardContent className="text-sm text-red-800">
             Couldn&apos;t load your requests ({error}). Check your connection and
             refresh. If it says permission-denied, check the Firestore rules.
           </CardContent>
@@ -84,54 +96,84 @@ export default function BuyerDashboard() {
       )}
 
       {rfqs?.length === 0 && !error && (
-        <Card>
-          <CardContent className="space-y-3 py-12 text-center">
-            <div className="text-3xl">📭</div>
-            <p className="font-medium">No requests yet</p>
-            <p className="text-sm text-muted-foreground">
-              Describe what you need in plain words and we&apos;ll turn it into a
-              quote request.
-            </p>
-            <Button asChild>
-              <Link href="/buyer/rfq/new">Create your first request</Link>
-            </Button>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={ClipboardList}
+          title="No requests yet"
+          text="Describe what you need in plain words and we'll turn it into a quote request."
+        >
+          <Button asChild>
+            <Link href="/buyer/rfq/new">Create your first request</Link>
+          </Button>
+        </EmptyState>
       )}
 
-      <div className="space-y-3">
-        {rfqs?.map((r) => (
-          <Link key={r.id} href={`/buyer/rfq/${r.id}`} className="block">
-            <Card className="transition-all hover:border-primary/40 hover:shadow-md">
-              <CardContent className="flex items-center justify-between gap-4 py-4">
-                <div className="space-y-1">
-                  <p className="font-medium">
-                    {r.items
-                      .map((i) =>
-                        `${i.quantity} ${i.unit} ${i.name}`
-                          .replace(/\s+/g, " ")
-                          .trim()
-                      )
-                      .join(", ")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {r.location} · needed by {r.neededBy}
-                  </p>
+      {total > 0 && (
+        <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter requests">
+            {filters.map((f) => (
+              <Button
+                key={f.key}
+                size="sm"
+                variant={filter === f.key ? "default" : "outline"}
+                aria-pressed={filter === f.key}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label} ({f.count})
+              </Button>
+            ))}
+          </div>
+
+          <div className="overflow-hidden rounded-lg border bg-card">
+            <div
+              className={cn(
+                "hidden gap-4 border-b bg-secondary px-5 py-2.5 font-mono text-xs font-medium tracking-wide text-muted-foreground uppercase md:grid",
+                COLS
+              )}
+            >
+              <span>Request</span>
+              <span>Deliver to</span>
+              <span>Needed by</span>
+              <span className="text-right">Status</span>
+            </div>
+            {visible.length === 0 && (
+              <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+                No {filter === "open" ? "open" : "awarded"} requests.
+              </p>
+            )}
+            {visible.map((r) => (
+              <Link
+                key={r.id}
+                href={`/buyer/rfq/${r.id}`}
+                className={cn(
+                  "group grid gap-3 border-b px-5 py-4 transition-colors outline-none last:border-b-0 hover:bg-muted focus-visible:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset md:items-center md:gap-4",
+                  COLS
+                )}
+              >
+                <div className="min-w-0 space-y-2">
+                  <p className="font-heading font-semibold break-words">{rfqTitle(r.items)}</p>
+                  <ItemChips items={r.items} />
                 </div>
-                <Badge
-                  className={
-                    r.status === "open"
-                      ? "bg-emerald-100 text-emerald-700 hover:bg-emerald-100"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-100"
-                  }
-                >
-                  {r.status === "open" ? "Open" : "Awarded"}
-                </Badge>
-              </CardContent>
-            </Card>
-          </Link>
-        ))}
-      </div>
+                <p className="flex min-w-0 items-center gap-1.5 text-sm break-words">
+                  <MapPin className="size-4 shrink-0 text-muted-foreground md:hidden" />
+                  <span className="sr-only">Deliver to </span>
+                  {r.location}
+                </p>
+                <p className="flex min-w-0 items-center gap-1.5 text-sm break-words">
+                  <CalendarDays className="size-4 shrink-0 text-muted-foreground md:hidden" />
+                  <span className="sr-only">Needed by </span>
+                  {r.neededBy}
+                </p>
+                <div className="flex items-center justify-between gap-3 md:justify-end">
+                  <StatusBadge status={r.status} />
+                  <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-primary group-hover:underline">
+                    Bids <ChevronRight className="size-4" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

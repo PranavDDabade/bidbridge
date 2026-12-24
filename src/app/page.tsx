@@ -133,7 +133,7 @@ export default function LandingPage() {
 
       {/* ─── HERO SECTION ─── */}
       <main className="flex-1">
-        <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60 bg-[radial-gradient(ellipse_70%_50%_at_50%_-10%,rgba(183,121,54,0.12),rgba(255,254,250,0))]">
+        <section className="relative overflow-hidden pt-12 pb-16 md:pt-20 md:pb-24 border-b border-border/60 blueprint-grid">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <div className="flex flex-col items-center text-center max-w-3xl mx-auto space-y-6">
               {/* Badge Announcement */}
@@ -202,13 +202,12 @@ export default function LandingPage() {
 
             {/* ─── LIVE PROCUREMENT PREVIEW CARD ─── */}
             <div className="mt-12 md:mt-16 relative mx-auto max-w-4xl">
-              <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-primary/20 via-amber-200/20 to-primary/10 blur-xl opacity-75" />
-              <Card className="relative border-border shadow-lg bg-card overflow-hidden">
+              <Card className="relative border-border shadow-sm bg-card overflow-hidden py-0 gap-0">
                 <div className="border-b border-border bg-secondary/60 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 inline-block" />
+                    <span className="h-2.5 w-2.5 rounded-sm bg-primary inline-block" />
                     <span className="text-xs font-semibold tracking-wide uppercase text-foreground">
-                      Live Marketplace Activity
+                      Example request
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -221,12 +220,12 @@ export default function LandingPage() {
 
                 <CardContent className="p-4 sm:p-6 space-y-6">
                   {/* RFQ Header Block */}
-                  <div className="bg-secondary/40 rounded-xl p-4 border border-border/80">
+                  <div className="bg-secondary/40 rounded-lg p-4 border border-border/80">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <div className="flex items-center gap-2">
                           <Badge variant="outline" className="text-[11px] bg-background">RFQ #4092</Badge>
-                          <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[11px] hover:bg-amber-100">
+                          <Badge className="bg-amber-100 text-amber-900 text-[11px]">
                             Open for Bidding
                           </Badge>
                         </div>
@@ -271,7 +270,7 @@ export default function LandingPage() {
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                         <div className="text-left sm:text-right">
-                          <div className="text-base font-bold text-foreground">₹2,45,000</div>
+                          <div className="text-base font-semibold tabular-nums text-foreground">₹2,45,000</div>
                           <span className="text-[11px] text-muted-foreground">All taxes included</span>
                         </div>
                         <Button size="sm" className="h-8 text-xs font-semibold">
@@ -295,7 +294,7 @@ export default function LandingPage() {
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                         <div className="text-left sm:text-right">
-                          <div className="text-base font-bold text-foreground">₹2,52,000</div>
+                          <div className="text-base font-semibold tabular-nums text-foreground">₹2,52,000</div>
                           <span className="text-[11px] text-muted-foreground">Standard terms</span>
                         </div>
                         <Button variant="outline" size="sm" className="h-8 text-xs">
@@ -319,7 +318,7 @@ export default function LandingPage() {
                       </div>
                       <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                         <div className="text-left sm:text-right">
-                          <div className="text-base font-bold text-foreground">₹2,49,500</div>
+                          <div className="text-base font-semibold tabular-nums text-foreground">₹2,49,500</div>
                           <span className="text-[11px] text-muted-foreground">Net 15 days</span>
                         </div>
                         <Button variant="outline" size="sm" className="h-8 text-xs">
@@ -351,10 +350,10 @@ export default function LandingPage() {
 
             <div className="grid gap-8 md:grid-cols-3">
               {/* Step 1 */}
-              <div className="relative rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
+              <div className="relative rounded-lg border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary font-bold text-base">
+                    <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground font-mono font-medium text-base">
                       01
                     </span>
                     <Mic className="size-5 text-muted-foreground" />
@@ -370,10 +369,10 @@ export default function LandingPage() {
               </div>
 
               {/* Step 2 */}
-              <div className="relative rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
+              <div className="relative rounded-lg border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary font-bold text-base">
+                    <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground font-mono font-medium text-base">
                       02
                     </span>
                     <Bot className="size-5 text-muted-foreground" />
@@ -389,10 +388,10 @@ export default function LandingPage() {
               </div>
 
               {/* Step 3 */}
-              <div className="relative rounded-2xl border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
+              <div className="relative rounded-lg border border-border bg-card p-6 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary font-bold text-base">
+                    <span className="grid size-10 place-items-center rounded-md bg-primary text-primary-foreground font-mono font-medium text-base">
                       03
                     </span>
                     <CheckCircle2 className="size-5 text-muted-foreground" />
@@ -427,7 +426,7 @@ export default function LandingPage() {
 
             <div className="grid gap-8 lg:grid-cols-2">
               {/* For Buyers */}
-              <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+              <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-1 text-xs font-bold text-primary mb-4">
                     FOR BUYERS
@@ -476,7 +475,7 @@ export default function LandingPage() {
               </div>
 
               {/* For Sellers */}
-              <div className="rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-xs flex flex-col justify-between">
+              <div className="rounded-lg border border-border bg-card p-6 sm:p-8 shadow-xs flex flex-col justify-between">
                 <div>
                   <div className="inline-flex items-center gap-2 rounded-lg bg-secondary px-3 py-1 text-xs font-bold text-foreground mb-4 border border-border">
                     FOR SELLERS & SUPPLIERS
@@ -543,7 +542,7 @@ export default function LandingPage() {
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-sm text-primary mb-2">
                   <Bot className="size-4" /> Stage 1: Extraction
                 </div>
@@ -553,7 +552,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-sm text-primary mb-2">
                   <Layers className="size-4" /> Stage 2: Bounds Check
                 </div>
@@ -563,7 +562,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-sm text-primary mb-2">
                   <Sparkles className="size-4" /> Stage 3: Grounding
                 </div>
@@ -573,7 +572,7 @@ export default function LandingPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-border bg-card p-5 shadow-xs">
+              <div className="rounded-lg border border-border bg-card p-5 shadow-xs">
                 <div className="flex items-center gap-2 font-bold text-sm text-primary mb-2">
                   <ShieldCheck className="size-4" /> Stage 4: Scoring
                 </div>
@@ -589,7 +588,7 @@ export default function LandingPage() {
         {/* ─── SECURITY & ABAC HIGHLIGHT ─── */}
         <section id="security" className="py-16 md:py-24 border-b border-border">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <div className="grid gap-8 lg:grid-cols-2 items-center">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 items-center">
               <div>
                 <Badge variant="outline" className="text-xs font-semibold uppercase tracking-wider text-primary border-primary/30 mb-3">
                   Enterprise Security
@@ -623,7 +622,7 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border bg-card p-6 shadow-sm font-mono text-xs text-muted-foreground space-y-2">
+              <div className="rounded-lg border border-border bg-card p-6 shadow-sm min-w-0 font-mono text-xs [overflow-wrap:anywhere] text-muted-foreground space-y-2">
                 <div className="flex items-center justify-between pb-2 border-b border-border text-[11px] font-sans font-semibold text-foreground">
                   <span>firestore.rules</span>
                   <Badge variant="outline" className="text-[10px] bg-secondary font-mono">11 Helper Functions</Badge>
@@ -644,7 +643,7 @@ export default function LandingPage() {
         </section>
 
         {/* ─── BOTTOM CALL TO ACTION ─── */}
-        <section className="py-16 md:py-24 bg-[radial-gradient(ellipse_80%_60%_at_50%_120%,rgba(183,121,54,0.15),rgba(255,254,250,0))]">
+        <section className="py-16 md:py-24 blueprint-grid">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-6">
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
               Ready to modernize your procurement process?

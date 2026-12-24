@@ -79,7 +79,20 @@ service cloud.firestore {
 
     match /users/{userId} {
       allow get: if signedIn() && request.auth.uid == userId;
-      // Keep your existing user creation/profile update rules here if needed.
+
+      // Onboarding: a user creates their own profile once and picks a role.
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['role', 'name', 'createdAt'])
+        && request.resource.data.keys().hasAll(['role', 'name', 'createdAt'])
+        && request.resource.data.role in ['buyer', 'seller']
+        && request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.name.size() <= 200
+        && request.resource.data.createdAt == request.time;
+
+      // The role can't be changed after onboarding.
+      allow update, delete: if false;
     }
 
     match /bids/{bidId} {

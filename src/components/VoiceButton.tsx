@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const SILENCE_MS = 1800;
@@ -191,7 +192,15 @@ export default function VoiceButton({
       variant={listening ? "destructive" : "outline"}
       onClick={() => (listening ? finish() : start())}
     >
-      {listening ? "🎙️ Listening..." : "🎤 Speak"}
+      {listening ? (
+        <>
+          <Square className="fill-current" /> Listening... tap to stop
+        </>
+      ) : (
+        <>
+          <Mic /> Speak
+        </>
+      )}
     </Button>
   );
 }

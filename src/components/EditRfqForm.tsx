@@ -21,7 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ItemsEditor } from "@/components/ItemsEditor";
+import { BackLink, PageHeader } from "@/components/rfq-ui";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function EditRfqForm({ rfqId }: { rfqId: string }) {
   const { user } = useAuth();
@@ -219,105 +221,53 @@ export default function EditRfqForm({ rfqId }: { rfqId: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm">
-        <Link href={`/buyer/rfq/${rfqId}`}>← Cancel</Link>
-      </Button>
-
+    <div className="fade-in max-w-3xl space-y-6">
+      <BackLink href={`/buyer/rfq/${rfqId}`}>Cancel and go back</BackLink>
+      <PageHeader
+        title="Edit request"
+        description="You can edit until the first seller bids."
+      />
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Edit request</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {items.map((item, index) => (
-            <div key={index} className="grid grid-cols-12 items-end gap-2">
-              <div className="col-span-12 space-y-1 sm:col-span-5">
-                <Label>Item</Label>
-                <Input
-                  value={item.name}
-                  onChange={(event) =>
-                    updateItem(index, { name: event.target.value })
-                  }
-                />
-              </div>
-
-              <div className="col-span-5 space-y-1 sm:col-span-3">
-                <Label>Quantity</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  value={item.quantity ?? ""}
-                  onChange={(event) =>
-                    updateItem(index, {
-                      quantity:
-                        event.target.value === ""
-                          ? ("" as unknown as number)
-                          : Number(event.target.value),
-                    })
-                  }
-                />
-              </div>
-
-              <div className="col-span-5 space-y-1 sm:col-span-3">
-                <Label>Unit</Label>
-                <Input
-                  value={item.unit ?? ""}
-                  onChange={(event) =>
-                    updateItem(index, { unit: event.target.value })
-                  }
-                />
-              </div>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="col-span-2 sm:col-span-1"
-                disabled={items.length === 1}
-                onClick={() =>
-                  setItems((previous) =>
-                    previous.filter((_, currentIndex) => currentIndex !== index)
-                  )
-                }
-              >
-                Remove
-              </Button>
-            </div>
-          ))}
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
+        <CardContent className="space-y-5">
+          <ItemsEditor
+            items={items}
+            onChange={(index, patch) => updateItem(index, patch as Partial<RfqItemDoc>)}
+            onRemove={(index) =>
+              setItems((previous) =>
+                previous.filter((_, currentIndex) => currentIndex !== index)
+              )
+            }
+            onAdd={() =>
               setItems((previous) => [
                 ...previous,
                 { name: "", quantity: 1, unit: "" } as RfqItemDoc,
               ])
             }
-          >
-            + Add item
-          </Button>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1">
-              <Label>Delivery location</Label>
+          />
+          <div className="grid gap-4 border-t pt-5 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="location">Delivery location</Label>
               <Input
+                id="location"
                 value={location}
                 onChange={(event) => setLocation(event.target.value)}
               />
             </div>
-
-            <div className="space-y-1">
-              <Label>Needed by</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="needed-by">Needed by</Label>
               <Input
+                id="needed-by"
                 value={neededBy}
                 onChange={(event) => setNeededBy(event.target.value)}
               />
             </div>
           </div>
-
-          <Button type="button" onClick={save} disabled={saving || bidsExist}>
+          <Button
+            type="button"
+            onClick={save}
+            disabled={saving || bidsExist}
+            className="w-full sm:w-auto"
+          >
             {saving ? "Saving..." : "Save changes"}
           </Button>
         </CardContent>

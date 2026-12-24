@@ -5,10 +5,10 @@ import { doc, setDoc, serverTimestamp } from "firebase/firestore";
 import { toast } from "sonner";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth-context";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Brand } from "@/components/rfq-ui";
+import { ClipboardList, Truck } from "lucide-react";
 
 export default function OnboardingPage() {
   const { user, role, loading, refreshProfile } = useAuth();
@@ -44,35 +44,47 @@ export default function OnboardingPage() {
     }
   }
 
+  const roles = [
+    { key: "buyer", icon: ClipboardList, title: "I'm a Buyer", text: "I need materials and want quotes." },
+    { key: "seller", icon: Truck, title: "I'm a Seller", text: "I supply materials and want to bid." },
+  ] as const;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-xl shadow-sm">
-        <CardHeader>
-          <CardTitle>How will you use BidBridge?</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="space-y-2">
+    <main className="blueprint-grid flex min-h-screen items-center justify-center p-4">
+      <div className="w-full max-w-xl space-y-6">
+        <Brand href="/" />
+        <div className="space-y-6 rounded-lg border bg-card p-6 sm:p-8">
+          <h1 className="text-2xl font-bold">How will you use BidBridge?</h1>
+          <div className="space-y-1.5">
             <Label htmlFor="name">Your name or company</Label>
-            <Input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="name"
+              autoComplete="organization"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Button variant="outline" className="h-auto flex-col items-start gap-1 p-4 text-left whitespace-normal"
-              disabled={busy} onClick={() => choose("buyer")}>
-              <span className="font-semibold">I'm a Buyer</span>
-              <span className="text-sm font-normal text-muted-foreground">
-                I need materials and want quotes.
-              </span>
-            </Button>
-            <Button variant="outline" className="h-auto flex-col items-start gap-1 p-4 text-left whitespace-normal"
-              disabled={busy} onClick={() => choose("seller")}>
-              <span className="font-semibold">I'm a Seller</span>
-              <span className="text-sm font-normal text-muted-foreground">
-                I supply materials and want to bid.
-              </span>
-            </Button>
+            {roles.map(({ key, icon: Icon, title, text }) => (
+              <button
+                key={key}
+                type="button"
+                disabled={busy}
+                onClick={() => choose(key)}
+                className="space-y-3 rounded-lg border border-input p-5 text-left transition-colors outline-none hover:border-primary hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
+              >
+                <span className="grid size-10 place-items-center rounded-md bg-accent text-accent-foreground">
+                  <Icon className="size-5" />
+                </span>
+                <span className="block">
+                  <span className="block font-heading font-semibold">{title}</span>
+                  <span className="block text-sm text-muted-foreground">{text}</span>
+                </span>
+              </button>
+            ))}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }

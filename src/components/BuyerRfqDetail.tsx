@@ -18,7 +18,8 @@ import { BidDoc, RfqDoc, toBid, toRfq } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BackLink, EmptyState, RequestFacts, StatusBadge, rfqTitle } from "@/components/rfq-ui";
+import { Inbox, Pencil } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -146,47 +147,62 @@ export default function BuyerRfqDetail({ rfqId }: { rfqId: string }) {
   const canEdit = !closed && bids !== null && bids.length === 0;
   const editLocked = !closed && bids !== null && bids.length > 0;
 
-  return (
-    <div className="space-y-6">
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/buyer/dashboard">← Back</Link>
-      </Button>
+  // Shared by the desktop table and the phone cards.
+  function bidAction(bidId: string) {
+    if (rfq?.selectedBidId === bidId) {
+      return <Badge className="bg-green-700 text-white">Selected</Badge>;
+    }
+    if (closed) return null;
+    if (confirmId !== bidId) {
+      return (
+        <Button size="sm" onClick={() => setConfirmId(bidId)}>
+          Select bid
+        </Button>
+      );
+    }
+    return (
+      <div className="flex justify-end gap-2">
+        <Button size="sm" disabled={selecting} onClick={() => select(bidId)}>
+          {selecting ? "Selecting..." : "Confirm"}
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={selecting}
+          onClick={() => setConfirmId(null)}
+        >
+          Cancel
+        </Button>
+      </div>
+    );
+  }
 
-      <Card>
-        <CardHeader className="flex-row items-center justify-between">
-          <CardTitle className="text-base">Your request</CardTitle>
-          <div className="flex items-center gap-2">
-            {canEdit && (
-              <Button asChild size="sm" variant="outline">
-                <Link href={`/buyer/rfq/${rfqId}/edit`}>Edit request</Link>
-              </Button>
-            )}
-            <Badge variant={closed ? "secondary" : "default"}>
-              {rfq.status === "closed" ? "Awarded" : rfq.status}
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          <ul className="list-disc pl-5">
-            {rfq.items.map((item, idx) => (
-              <li key={idx}>
-                {`${item.quantity} ${item.unit} ${item.name}`
-                  .replace(/\s+/g, " ")
-                  .trim()}
-              </li>
-            ))}
-          </ul>
-          <p className="text-sm text-muted-foreground">
-            Deliver to {rfq.location} · needed by {rfq.neededBy}
-          </p>
-          {editLocked && (
-            <p className="text-xs text-muted-foreground">
-              Editing is locked once sellers have bid. Post a new request if you
-              need changes.
-            </p>
-          )}
-        </CardContent>
-      </Card>
+  return (
+    <div className="fade-in space-y-6">
+      <BackLink href="/buyer/dashboard">Back to my requests</BackLink>
+
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 space-y-2">
+          <StatusBadge status={rfq.status} />
+          <h1 className="text-2xl font-bold break-words">{rfqTitle(rfq.items)}</h1>
+        </div>
+        {canEdit && (
+          <Button asChild variant="outline">
+            <Link href={`/buyer/rfq/${rfqId}/edit`}>
+              <Pencil /> Edit request
+            </Link>
+          </Button>
+        )}
+      </div>
+
+      <RequestFacts items={rfq.items} location={rfq.location} neededBy={rfq.neededBy} />
+
+      {editLocked && (
+        <p className="text-sm text-muted-foreground">
+          Editing is locked once sellers have bid. Post a new request if you need
+          changes.
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">
@@ -213,18 +229,50 @@ export default function BuyerRfqDetail({ rfqId }: { rfqId: string }) {
       {bids === null && <Skeleton className="h-32 w-full" />}
 
       {bids?.length === 0 && (
-        <Card>
-          <CardContent className="space-y-1 py-10 text-center">
-            <p className="font-medium">No bids yet</p>
-            <p className="text-sm text-muted-foreground">
-              Sellers can see your request. Bids will appear here live.
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState
+          icon={Inbox}
+          title="No bids yet"
+          text="Sellers can see your request. Bids will appear here live."
+        />
       )}
 
       {sorted.length > 0 && (
-        <div className="overflow-x-auto rounded-md border">
+        <ul className="divide-y rounded-lg border bg-card md:hidden">
+          {sorted.map((bid) => (
+            <li
+              key={bid.id}
+              className={
+                rfq.selectedBidId === bid.id ? "space-y-3 bg-green-50 p-4" : "space-y-3 p-4"
+              }
+            >
+              <div className="flex items-start justify-between gap-3">
+                <p className="min-w-0 font-medium break-words">{bid.sellerName}</p>
+                <p className="shrink-0 font-semibold tabular-nums">
+                  ₹{bid.price.toLocaleString("en-IN")}
+                </p>
+              </div>
+              {bid.notes && (
+                <p className="text-sm break-words text-muted-foreground">{bid.notes}</p>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-1.5 text-sm">
+                  {bid.leadTimeDays} {bid.leadTimeDays === 1 ? "day" : "days"}
+                  {bid.price === lowestPrice && sorted.length > 1 && (
+                    <Badge className="bg-green-100 text-green-800">Lowest</Badge>
+                  )}
+                  {bid.leadTimeDays === fastest && sorted.length > 1 && (
+                    <Badge className="bg-accent text-accent-foreground">Fastest</Badge>
+                  )}
+                </div>
+                {bidAction(bid.id)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {sorted.length > 0 && (
+        <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -232,7 +280,9 @@ export default function BuyerRfqDetail({ rfqId }: { rfqId: string }) {
                 <TableHead>Price</TableHead>
                 <TableHead>Lead time</TableHead>
                 <TableHead>Notes</TableHead>
-                <TableHead />
+                <TableHead>
+                  <span className="sr-only">Action</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -248,53 +298,24 @@ export default function BuyerRfqDetail({ rfqId }: { rfqId: string }) {
                     <TableCell className="font-medium">
                       {bid.sellerName}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="font-semibold tabular-nums">
                       ₹{bid.price.toLocaleString("en-IN")}{" "}
                       {bid.price === lowestPrice && sorted.length > 1 && (
-                        <Badge variant="secondary">Lowest</Badge>
+                        <Badge className="ml-1 bg-green-100 text-green-800">Lowest</Badge>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="tabular-nums">
                       {bid.leadTimeDays}{" "}
                       {bid.leadTimeDays === 1 ? "day" : "days"}{" "}
                       {bid.leadTimeDays === fastest && sorted.length > 1 && (
-                        <Badge variant="secondary">Fastest</Badge>
+                        <Badge className="ml-1 bg-accent text-accent-foreground">Fastest</Badge>
                       )}
                     </TableCell>
                     <TableCell className="max-w-[240px] whitespace-normal text-sm text-muted-foreground">
                       {bid.notes || "-"}
                     </TableCell>
                     <TableCell className="text-right">
-                      {isWinner ? (
-                        <Badge>Selected</Badge>
-                      ) : !closed ? (
-                        confirmId === bid.id ? (
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="sm"
-                              disabled={selecting}
-                              onClick={() => select(bid.id)}
-                            >
-                              {selecting ? "Selecting..." : "Confirm"}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              disabled={selecting}
-                              onClick={() => setConfirmId(null)}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        ) : (
-                          <Button
-                            size="sm"
-                            onClick={() => setConfirmId(bid.id)}
-                          >
-                            Select bid
-                          </Button>
-                        )
-                      ) : null}
+                      {bidAction(bid.id)}
                     </TableCell>
                   </TableRow>
                 );

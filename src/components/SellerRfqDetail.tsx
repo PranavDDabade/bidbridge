@@ -22,7 +22,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { BackLink, RequestFacts, StatusBadge, rfqTitle } from "@/components/rfq-ui";
+import { CircleCheck, Lock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function SellerRfqDetail({ rfqId }: { rfqId: string }) {
@@ -206,74 +207,29 @@ export default function SellerRfqDetail({ rfqId }: { rfqId: string }) {
     closed && rfq.selectedBidId != null && rfq.selectedBidId === bidId;
 
   return (
-    <div className="fade-in mx-auto max-w-2xl space-y-6">
-      <Button asChild variant="ghost" size="sm" className="-ml-2">
-        <Link href="/seller/inbox">← Back to inbox</Link>
-      </Button>
+    <div className="fade-in space-y-6">
+      <BackLink href="/seller/inbox">Back to open requests</BackLink>
 
-      <Card>
-        <CardHeader className="flex-row items-center justify-between space-y-0">
-          <CardTitle className="text-base font-semibold">
-            Request details
-          </CardTitle>
-          <Badge
-            className={
-              closed
-                ? "border-border bg-secondary text-muted-foreground hover:bg-secondary"
-                : "border-green-200 bg-green-50 text-green-700 hover:bg-green-50"
-            }
-          >
-            {closed ? "Awarded / Closed" : "Open"}
-          </Badge>
-        </CardHeader>
+      <div className="min-w-0 space-y-2">
+        <StatusBadge status={rfq.status} closedLabel="Awarded / Closed" />
+        <h1 className="text-2xl font-bold break-words">{rfqTitle(rfq.items)}</h1>
+        <p className="text-sm text-muted-foreground">
+          Requested by{" "}
+          <span className="font-medium text-foreground">{rfq.buyerName || "Buyer"}</span>
+        </p>
+      </div>
 
-        <CardContent className="space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-accent text-sm font-semibold text-primary">
-              {(rfq.buyerName || "B").charAt(0).toUpperCase()}
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Requested by</p>
-              <p className="font-semibold leading-tight">
-                {rfq.buyerName || "Buyer"}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs text-muted-foreground">Items needed</p>
-            <ul className="divide-y rounded-lg border">
-              {rfq.items.map((item, index) => (
-                <li
-                  key={`${item.name}-${index}`}
-                  className="flex items-center justify-between gap-4 px-4 py-3"
-                >
-                  <span className="font-medium">{item.name}</span>
-                  <span className="text-right text-sm text-muted-foreground">
-                    {item.quantity} {item.unit}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="text-xs text-muted-foreground">Deliver to</p>
-              <p className="font-medium">{rfq.location}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Needed by</p>
-              <p className="font-medium">{rfq.neededBy}</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <RequestFacts items={rfq.items} location={rfq.location} neededBy={rfq.neededBy} />
 
       {closed ? (
         <Card className={won ? "border-green-200 bg-green-50/50" : ""}>
           <CardContent className="space-y-1 py-8 text-center">
-            <div className="text-3xl">{won ? "🎉" : "🏁"}</div>
+            {won ? (
+              <CircleCheck className="mx-auto size-8 text-green-700" />
+            ) : (
+              <Lock className="mx-auto size-7 text-muted-foreground" />
+            )}
             {won ? (
               <>
                 <p className="font-semibold text-green-800">
@@ -372,6 +328,7 @@ export default function SellerRfqDetail({ rfqId }: { rfqId: string }) {
           </CardContent>
         </Card>
       )}
+      </div>
     </div>
   );
 }
